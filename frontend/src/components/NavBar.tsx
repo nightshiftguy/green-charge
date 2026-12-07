@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import './NavBar.css';
 
 export default function NavBar({ isLogged, loggedUserUsername, onLogout }: { isLogged: boolean; loggedUserUsername: string | null; onLogout: () => void }) {
     const loginPage = window.location.pathname === '/login';

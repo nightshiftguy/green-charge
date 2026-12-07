@@ -1,0 +1,40 @@
+.login-card {
+  width: min(100%, 26rem);
+  margin: 1rem auto;
+}
+
+.login-card h2 {
+  margin: 0 0 1.25rem;
+  color: #173c2b;
+}
+
+.login-form {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.login-form label {
+  font-weight: 600;
+}
+
+.login-form input {
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+.login-form button {
+  margin-top: 0.25rem;
+}
+
+.login-error,
+.login-success {
+  margin: 0.5rem 0 0;
+}
+
+.login-error {
+  color: #a12626;
+}
+
+.login-success {
+  color: #216b3b;
+}

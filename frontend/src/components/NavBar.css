@@ -1,0 +1,32 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 4rem;
+  padding: 0.75rem max(1rem, calc((100% - 960px) / 2));
+  background: #173c2b;
+}
+
+.navbar a {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.navbar a:hover,
+.navbar a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.navbar p {
+  margin: 0 0 0 auto;
+  color: #dcefe1;
+}
+
+@media (max-width: 480px) {
+  .navbar {
+    gap: 0.9rem;
+    flex-wrap: wrap;
+  }
+}

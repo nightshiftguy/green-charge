@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
 import { useMutation } from '@tanstack/react-query'
+import './LoginPage.css'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL
 
