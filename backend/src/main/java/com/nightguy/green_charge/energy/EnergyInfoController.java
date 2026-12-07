@@ -9,10 +9,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/energy")
 @AllArgsConstructor
-public class EnergyInfoClient {
+public class EnergyInfoController {
+    private final EnergyInfoService energyInfoService;
+
     @GetMapping("/mix")
-    String getMix(){
-        return "hello world :)";
+    EnergyMixResponse getMix(){
+        return energyInfoService.getEnergyMixInfo();
     }
 
     @GetMapping("/mix-secure")
