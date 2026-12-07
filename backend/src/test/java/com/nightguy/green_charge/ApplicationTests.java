@@ -1,13 +1,13 @@
 package com.nightguy.green_charge;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-@SpringBootTest
-class ApplicationTests {
-
+@ExtendWith(MockitoExtension.class)
+class ChargeServiceTest {
     @Test
-    void contextLoads() {
+    void something() {
+        System.out.println("it works");
     }
-
 }

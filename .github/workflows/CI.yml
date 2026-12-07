@@ -1,0 +1,33 @@
+name: CI
+on: push
+jobs:
+  test-frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+    - name: Get code
+      uses: actions/checkout@v7
+    - name: Install NodeJS
+      uses: actions/setup-node@v7
+    - name : Install dependencies
+      run: npm ci
+    - name: Run tests
+      run: npm run test
+  test-backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+    - name: Get code
+      uses: actions/checkout@v7
+    - name: Install JDK
+      uses: actions/setup-java@v6
+      with:
+        distribution: 'liberica'
+        java-version: '27'
+        cache: 'maven'
+    - name: Run Tests
+      run: mvn test

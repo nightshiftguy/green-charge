@@ -1,7 +1,7 @@
 name: green-charge
 services:
   postgres:
-    profiles: ["dev"]
+    profiles: ["dev","test"]
     image: 'postgres:latest'
     environment:
       - 'POSTGRES_DB=mydatabase'
