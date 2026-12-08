@@ -4,68 +4,55 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
 public class EnergyInfoService {
-    private final EnergyClient client;
+    private static final ZoneId TIME_ZONE = ZoneId.of("Europe/Warsaw");
 
-    public EnergyMixResponse getEnergyMixInfo(){
-        List<Interval> intervals = getMixForNextThreeDays();
-        return new EnergyMixResponse(intervals, getCleanEnergyPercent(intervals));
+    private final EnergyClient client;
+    private final EnergyCalculator energyCalculator;
+
+    public List<DayMixResponse> getEnergyMixInfoForThreeDaysWithAverageForEachDay(){
+        //get energy mixes in span of three days
+        List<Interval> intervals = getIntervalsForThreeDays();
+        //calculate average mix for each day
+        List<Interval> dayIntervals = groupIntervalsIntoDaysWithAverageValues(intervals);
+        //calculate clean energy percent for each day
+        ArrayList<DayMixResponse> dayMixResponses = new ArrayList<>();
+        for(Interval dayInterval: dayIntervals){
+            LocalDate day = dayInterval.from().toLocalDate();
+            dayMixResponses.add(new DayMixResponse(day, dayInterval.generationmix(), energyCalculator.getCleanEnergyPercent(dayInterval.generationmix())));
+        }
+        return dayMixResponses;
     }
 
-    public List<Interval> getMixForNextThreeDays() {
-        LocalDate today = LocalDate.now(ZoneOffset.UTC);
-        List<Interval> intervals = client.getGeneration(today.toString(), today.plusDays(3).toString());
+    public List<Interval> getIntervalsForThreeDays() {
+        //days are counted from server's date set in TIME_ZONE
+        ZonedDateTime today = LocalDate.now(TIME_ZONE).atStartOfDay(TIME_ZONE);
+        //set rangeEnd at fourth day
+        ZonedDateTime rangeEnd = LocalDate.now(TIME_ZONE)
+                .plusDays(3)
+                .atStartOfDay(TIME_ZONE);
+        List<Interval> intervals = client.getGeneration(today, rangeEnd);
+        //trim intervals from API because it returns interval starting before start of range
+        return energyCalculator.trimIntervalsToRange(intervals, today, rangeEnd);
+    }
+
+    public List<Interval> groupIntervalsIntoDaysWithAverageValues(List<Interval> intervals){
         Map<LocalDate, List<Interval>> intervalsByDay = new TreeMap<>();
 
-        for (Interval interval : intervals) {
-            LocalDate day = OffsetDateTime.parse(interval.from()).toLocalDate();
+            for (Interval interval : intervals) {
+            LocalDate day = interval.from().toLocalDate();
             intervalsByDay.computeIfAbsent(day, ignored -> new ArrayList<>()).add(interval);
         }
 
-        return intervalsByDay.values().stream()
-                .map(this::averageForDay)
-                .toList();
-    }
-
-    public double getCleanEnergyPercent(List<Interval> intervals) {
-        if (intervals.isEmpty()) {
-            return 0;
-        }
-
-        return intervals.stream()
-                .mapToDouble(interval -> interval.generationmix().stream()
-                        .filter(fuelMix -> List.of("biomass", "nuclear", "hydro", "wind", "solar")
-                                .contains(fuelMix.fuel()))
-                        .mapToDouble(FuelMix::perc)
-                        .sum())
-                .average()
-                .orElse(0);
-    }
-
-    private Interval averageForDay(List<Interval> intervals) {
-        Map<String, Double> totalsByFuel = new LinkedHashMap<>();
-        for (Interval interval : intervals) {
-            for (FuelMix fuelMix : interval.generationmix()) {
-                totalsByFuel.merge(fuelMix.fuel(), fuelMix.perc(), Double::sum);
-            }
-        }
-
-        List<FuelMix> averages = totalsByFuel.entrySet().stream()
-                .map(entry -> new FuelMix(entry.getKey(), entry.getValue() / intervals.size()))
-                .toList();
-
-        return new Interval(intervals.getFirst().from(),
-                intervals.getLast().to(), averages);
+            return intervalsByDay.values().stream()
+                    .map(energyCalculator::average)
+                    .toList();
     }
 }
 

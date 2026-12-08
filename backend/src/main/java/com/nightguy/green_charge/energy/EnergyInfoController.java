@@ -6,6 +6,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1/energy")
 @AllArgsConstructor
@@ -13,8 +15,8 @@ public class EnergyInfoController {
     private final EnergyInfoService energyInfoService;
 
     @GetMapping("/mix")
-    EnergyMixResponse getMix(){
-        return energyInfoService.getEnergyMixInfo();
+    List<DayMixResponse> getMix(){
+        return energyInfoService.getEnergyMixInfoForThreeDaysWithAverageForEachDay();
     }
 
     @GetMapping("/mix-secure")

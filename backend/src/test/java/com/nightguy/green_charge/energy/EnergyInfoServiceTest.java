@@ -4,7 +4,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
-import java.time.ZoneOffset;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,80 +14,81 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class EnergyInfoServiceTest {
+    private static final ZoneId SERVICE_TIME_ZONE = ZoneId.of("Europe/Warsaw");
+    private static final ZonedDateTime TODAY = LocalDate.now(SERVICE_TIME_ZONE).atStartOfDay(SERVICE_TIME_ZONE);
+
+    private static final List<Interval> SAMPLE_INTERVALS = List.of(
+                interval(TODAY, 0,
+                        new FuelPercent("biomass", 10),
+                        new FuelPercent("wind", 30)
+                ),
+                interval(TODAY, 1,
+                        new FuelPercent("biomass", 20),
+                        new FuelPercent("wind", 20)
+                ),
+                interval(TODAY.plusDays(1), 0,
+                        new FuelPercent("biomass", 30),
+                        new FuelPercent("wind", 10)
+                ),
+                interval(TODAY.plusDays(2), 0,
+                        new FuelPercent("biomass", 40),
+                        new FuelPercent("wind", 20)
+                )
+            );
+
     private EnergyClient client;
     private EnergyInfoService service;
 
     @BeforeEach
     void setUp() {
         client = mock(EnergyClient.class);
-        service = new EnergyInfoService(client);
+        service = new EnergyInfoService(client, new EnergyCalculator());
     }
 
     @Test
-    void getMixForNextThreeDaysRequestsThreeDaysAndAveragesIntervalsPerDay() {
-        LocalDate today = LocalDate.now(ZoneOffset.UTC);
-        when(client.getGeneration(today.toString(), today.plusDays(3).toString()))
-                .thenReturn(List.of(
-                        interval(today, 0, new FuelMix("biomass", 10), new FuelMix("wind", 30)),
-                        interval(today, 1, new FuelMix("biomass", 20), new FuelMix("wind", 20)),
-                        interval(today.plusDays(1), 0, new FuelMix("biomass", 30), new FuelMix("wind", 10)),
-                        interval(today.plusDays(2), 0, new FuelMix("biomass", 40), new FuelMix("wind", 20))
-                ));
+    void getEnergyMixInfoForThreeDaysWithAverageForEachDay_AveragesIntervalsByDay() {
 
-        List<Interval> result = service.getMixForNextThreeDays();
+        when(client.getGeneration(TODAY, TODAY.plusDays(3)))
+                .thenReturn(SAMPLE_INTERVALS);
 
-        verify(client).getGeneration(today.toString(), today.plusDays(3).toString());
-        assertEquals(3, result.size());
-        assertEquals(15, percentageFor(result.get(0), "biomass"));
-        assertEquals(25, percentageFor(result.get(0), "wind"));
-        assertEquals(30, percentageFor(result.get(1), "biomass"));
-        assertEquals(40, percentageFor(result.get(2), "biomass"));
+        List<DayMixResponse> averagedDaysResult = service.getEnergyMixInfoForThreeDaysWithAverageForEachDay();
+
+        verify(client).getGeneration(TODAY, TODAY.plusDays(3));
+        assertEquals(3, averagedDaysResult.size());
+
+        // Today's average: biomass (10 + 20) / 2 = 15%; wind (30 + 20) / 2 = 25%.
+        assertEquals(List.of(fuel("biomass", 15), fuel("wind", 25)),
+                averagedDaysResult.getFirst().averages());
     }
 
     @Test
-    void getCleanEnergyPercentAveragesTheSpecifiedCleanSourcesAndExcludesOtherSources() {
-        List<Interval> intervals = List.of(
-                new Interval("2026-12-07T00:00Z", "2026-12-07T01:00Z", List.of(
-                        new FuelMix("biomass", 10),
-                        new FuelMix("nuclear", 20),
-                        new FuelMix("hydro", 5),
-                        new FuelMix("wind", 15),
-                        new FuelMix("solar", 20),
-                        new FuelMix("gas", 15),
-                        new FuelMix("coal", 10),
-                        new FuelMix("imports", 5)
-                )),
-                new Interval("2026-12-07T01:00Z", "2026-12-07T02:00Z", List.of(
-                        new FuelMix("biomass", 5),
-                        new FuelMix("nuclear", 15),
-                        new FuelMix("hydro", 10),
-                        new FuelMix("wind", 10),
-                        new FuelMix("solar", 20),
-                        new FuelMix("gas", 20),
-                        new FuelMix("coal", 15),
-                        new FuelMix("imports", 5)
-                ))
-        );
+    void getEnergyMixInfoForThreeDaysWithAverageForEachDay_CalculatesCleanPercent() {
+        when(client.getGeneration(TODAY, TODAY.plusDays(3)))
+                .thenReturn(List.of(interval(TODAY, 0,
+                        new FuelPercent("biomass", 10),
+                        new FuelPercent("wind", 30),
+                        new FuelPercent("gas", 60))));
 
-        assertEquals(65, service.getCleanEnergyPercent(intervals));
+        List<DayMixResponse> result = service.getEnergyMixInfoForThreeDaysWithAverageForEachDay();
+
+        // Clean = biomass 10% + wind 30% = 40%; gas is excluded.
+        assertEquals(40, result.getFirst().cleanEnergyPercent());
     }
 
     @Test
-    void getCleanEnergyPercentReturnsZeroForNoIntervals() {
-        assertEquals(0, service.getCleanEnergyPercent(List.of()));
+    void getEnergyMixInfoForThreeDaysWithAverageForEachDay_ReturnsEmptyWhenThereAreNoIntervals() {
+        when(client.getGeneration(TODAY, TODAY.plusDays(3))).thenReturn(List.of());
+
+        assertEquals(List.of(), service.getEnergyMixInfoForThreeDaysWithAverageForEachDay());
     }
 
-    private static Interval interval(LocalDate day, int hour, FuelMix... generationMix) {
-        return new Interval(day.atStartOfDay().plusHours(hour).atOffset(ZoneOffset.UTC).toString(),
-                day.atStartOfDay().plusHours(hour + 1).atOffset(ZoneOffset.UTC).toString(),
+    private static Interval interval(ZonedDateTime day, int hour, FuelPercent... generationMix) {
+        return new Interval(day.plusHours(hour),
+                day.plusHours(hour + 1),
                 List.of(generationMix));
     }
 
-    private static double percentageFor(Interval interval, String fuel) {
-        return interval.generationmix().stream()
-                .filter(fuelMix -> fuelMix.fuel().equals(fuel))
-                .mapToDouble(FuelMix::perc)
-                .findFirst()
-                .orElseThrow();
+    private static FuelPercent fuel(String source, double percent) {
+        return new FuelPercent(source, percent);
     }
 }
