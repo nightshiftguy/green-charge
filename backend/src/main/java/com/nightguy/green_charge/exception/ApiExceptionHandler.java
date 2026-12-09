@@ -26,4 +26,9 @@ public class ApiExceptionHandler {
     public ResponseEntity<Map<String, String>> badRequest(InvalidReservationException e) {
         return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
     }
+
+    @ExceptionHandler(ReservationStartMustBeOnHourException.class)
+    public ResponseEntity<Map<String, String>> badRequest(ReservationStartMustBeOnHourException e) {
+        return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+    }
 }

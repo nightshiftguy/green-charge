@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -58,7 +59,9 @@ public class EnergyCalculator {
         BestChargingWindowResponse bestWindow = null;
         for (int start = 0; start + intervalCount <= eligibleIntervals.size(); start++) {
             List<Interval> candidate = eligibleIntervals.subList(start, start + intervalCount);
-            if (!isContinuousHalfHourWindow(candidate)) {
+            ZonedDateTime windowStart = candidate.getFirst().from();
+            if (!windowStart.equals(windowStart.truncatedTo(ChronoUnit.HOURS))
+                    || !isContinuousHalfHourWindow(candidate)) {
                 continue;
             }
 

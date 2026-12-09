@@ -5,6 +5,7 @@ import com.nightguy.green_charge.charger.ChargerRepository;
 import com.nightguy.green_charge.exception.ChargerNotFoundException;
 import com.nightguy.green_charge.exception.InvalidReservationException;
 import com.nightguy.green_charge.exception.ReservationNotFoundException;
+import com.nightguy.green_charge.exception.ReservationStartMustBeOnHourException;
 import com.nightguy.green_charge.exception.SlotTakenException;
 import com.nightguy.green_charge.user.User;
 import com.nightguy.green_charge.user.UserRepository;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
@@ -80,6 +82,9 @@ public class ReservationService {
         }
         if (start.isBefore(Instant.now())) {
             throw new InvalidReservationException("Reservation can't start in past");
+        }
+        if (!start.equals(start.truncatedTo(ChronoUnit.HOURS))) {
+            throw new ReservationStartMustBeOnHourException();
         }
         Duration duration = Duration.between(start, end);
         boolean wholeHours = duration.toMinutes() % 60 == 0 && duration.toSeconds() % 60 == 0

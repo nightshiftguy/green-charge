@@ -40,11 +40,25 @@ class CleanestMixChargingWindowTest {
         BestChargingWindowResponse result =
                 calculator.cleanestMixChargingWindow(HAPPY_PATH_INTERVALS, 2);
 
-        // Two hours is four half-hour intervals: (60 + 70 + 80 + 95) / 4 = 76.25%.
-        // The neighboring windows average 65% each: (50 + 60 + 70 + 80) / 4 and (70 + 80 + 95 + 15) / 4.
-        assertEquals(TODAY.plusHours(2).plusMinutes(30), result.window().from());
-        assertEquals(TODAY.plusHours(4).plusMinutes(30), result.window().to());
-        assertEquals(76.25, result.cleanEnergyPercent(), 0.001);
+        // The aligned two-hour windows starting at 02:00 and 03:00 both average 65%.
+        assertEquals(TODAY.plusHours(2), result.window().from());
+        assertEquals(TODAY.plusHours(4), result.window().to());
+        assertEquals(65, result.cleanEnergyPercent(), 0.001);
+    }
+
+    @Test
+    void cleanestMixChargingWindow_StartsOnTheHour() {
+        List<Interval> intervals = List.of(
+                interval(TODAY, 10),
+                interval(TODAY.plusMinutes(30), 100),
+                interval(TODAY.plusHours(1), 100),
+                interval(TODAY.plusMinutes(90), 100),
+                interval(TODAY.plusHours(2), 10));
+
+        BestChargingWindowResponse result = calculator.cleanestMixChargingWindow(intervals, 1);
+
+        assertEquals(TODAY.plusHours(1), result.window().from());
+        assertEquals(TODAY.plusHours(2), result.window().to());
     }
 
     @Test
@@ -92,13 +106,13 @@ class CleanestMixChargingWindowTest {
     void cleanestMixChargingWindow_SupportsWindowsAcrossTwoDays() {
         ZonedDateTime tomorrowAt0000 = TODAY.plusDays(1);
         List<Interval> intervals = List.of(
-                interval(tomorrowAt0000.minusMinutes(30), 80),
-                interval(tomorrowAt0000, 100));
+                interval(tomorrowAt0000.minusHours(1), 80),
+                interval(tomorrowAt0000.minusMinutes(30), 100));
 
         BestChargingWindowResponse result = calculator.cleanestMixChargingWindow(intervals, 1);
 
-        assertEquals(tomorrowAt0000.minusMinutes(30), result.window().from());
-        assertEquals(tomorrowAt0000.plusMinutes(30), result.window().to());
+        assertEquals(tomorrowAt0000.minusHours(1), result.window().from());
+        assertEquals(tomorrowAt0000, result.window().to());
         assertEquals(90, result.cleanEnergyPercent(), 0.001);
     }
 
