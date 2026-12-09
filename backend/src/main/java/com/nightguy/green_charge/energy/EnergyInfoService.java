@@ -18,7 +18,7 @@ public class EnergyInfoService {
 
     public List<DayMixResponse> getEnergyMixInfoForThreeDaysWithAverageForEachDay(){
         //get energy mixes in span of three days
-        List<Interval> intervals = getIntervalsForThreeDays();
+        List<Interval> intervals = getIntervalsFoDays(3);
         //calculate average mix for each day
         List<Interval> dayIntervals = groupIntervalsIntoDaysWithAverageValues(intervals);
         //calculate clean energy percent for each day
@@ -30,12 +30,16 @@ public class EnergyInfoService {
         return dayMixResponses;
     }
 
-    public List<Interval> getIntervalsForThreeDays() {
+    public BestChargingWindowResponse getBestLoadingWindow(int hours) {
+        return energyCalculator.cleanestMixChargingWindow(getIntervalsFoDays(2), hours);
+    }
+
+    public List<Interval> getIntervalsFoDays(int days) {
         //days are counted from server's date set in TIME_ZONE
         ZonedDateTime today = LocalDate.now(TIME_ZONE).atStartOfDay(TIME_ZONE);
         //set rangeEnd at fourth day
         ZonedDateTime rangeEnd = LocalDate.now(TIME_ZONE)
-                .plusDays(3)
+                .plusDays(days)
                 .atStartOfDay(TIME_ZONE);
         List<Interval> intervals = client.getGeneration(today, rangeEnd);
         //trim intervals from API because it returns interval starting before start of range

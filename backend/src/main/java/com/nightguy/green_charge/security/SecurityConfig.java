@@ -45,7 +45,8 @@ public class SecurityConfig {
                                 .requestMatchers("/error").permitAll()
                                 .requestMatchers(
                                         HttpMethod.GET,
-                                        "/api/v1/energy/mix"
+                                        "/api/v1/energy/mix",
+                                        "/api/v1/energy/best-charging-window"
                                 )
                                 .permitAll()
                                 .requestMatchers(
@@ -90,7 +91,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+    AuthenticationManager authenticationManager(AuthenticationConfiguration config) {
         return config.getAuthenticationManager();
     }
 

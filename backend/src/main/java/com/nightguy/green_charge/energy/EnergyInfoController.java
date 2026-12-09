@@ -1,10 +1,9 @@
 package com.nightguy.green_charge.energy;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
-import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -19,8 +18,8 @@ public class EnergyInfoController {
         return energyInfoService.getEnergyMixInfoForThreeDaysWithAverageForEachDay();
     }
 
-    @GetMapping("/mix-secure")
-    String getMixSecure(Authentication authentication){
-        return "hello " + authentication.getName() + " :)";
+    @GetMapping("/best-charging-window")
+    BestChargingWindowResponse getBestChargingWindow(@RequestParam @Min(1) @Max(6) int hours){
+        return energyInfoService.getBestLoadingWindow(hours);
     }
 }
