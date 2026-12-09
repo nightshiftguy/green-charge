@@ -45,8 +45,9 @@ public class SecurityConfig {
                                 .requestMatchers("/error").permitAll()
                                 .requestMatchers(
                                         HttpMethod.GET,
-                                        "/api/v1/energy/mix",
-                                        "/api/v1/energy/best-charging-window"
+                                        "/api/v1/energy/**",
+                                        "/api/v1/chargers",
+                                        "/api/v1/chargers/{publicId}"
                                 )
                                 .permitAll()
                                 .requestMatchers(
