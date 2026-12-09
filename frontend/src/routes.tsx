@@ -2,6 +2,7 @@ import App from "./pages/App.tsx";
 import ErrorPage from "./pages/ErrorPage.tsx";
 import HomePage from "./pages/HomePage.tsx";
 import LoginPage from "./pages/LoginPage.tsx";
+import BestChargingWindow from "./pages/BestChargingWindow.tsx";
 
 const routes = [
     {
@@ -16,7 +17,8 @@ const routes = [
             {
                 path: 'login',
                 element: <LoginPage/>
-            }
+            },
+            { path: 'charging-window', element: <BestChargingWindow/> },
         ]
     }
 ]

@@ -1,6 +1,8 @@
 import { useState, type SubmitEvent } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import './LoginPage.css'
+import { useNavigate, useOutletContext } from 'react-router'
+import { getValidUsername } from '../utils/token'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL
 
@@ -34,13 +36,22 @@ async function login(credentials: Credentials): Promise<TokenResponse> {
   return response.json()
 }
 
+type AppContext = { setLoggedUserUsername: (username: string | null) => void }
+
 function LoginPage() {
+  const { setLoggedUserUsername } = useOutletContext<AppContext>()
+  const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
 
-  const { mutate, isPending, isSuccess, error } = useMutation({
+const { mutate, isPending, error } = useMutation({
     mutationFn: login,
-    onSuccess: ({ token }) => localStorage.setItem('token', token),
+    onSuccess: ({ token }) => {
+      localStorage.setItem('token', token)
+      // Update App state so the navbar re-renders
+      setLoggedUserUsername(getValidUsername(token))
+      navigate('/', { replace: true })
+    },
   })
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
@@ -75,7 +86,6 @@ function LoginPage() {
           {isPending ? 'Logging in...' : 'Log in'}
         </button>
         {error && <p className="login-error" role="alert">{error.message}</p>}
-        {isSuccess && <p className="login-success" role="status">You are logged in.</p>}
       </form>
     </section>
   )
