@@ -11,6 +11,8 @@ export default function NavBar({ isLogged, loggedUserUsername, onLogout }: {
             {!loginPage && !isLogged && <Link to='/login'>log in</Link>}
             {!loginPage && isLogged && <Link to="/" onClick={onLogout}>log out</Link>}
             {!loginPage && isLogged && <p>{loggedUserUsername}</p>}
+            <Link to="/chargers">chargers</Link>
+            {isLogged && <Link to="/my-reservations">my reservations</Link>}
         </nav>
     )
 }

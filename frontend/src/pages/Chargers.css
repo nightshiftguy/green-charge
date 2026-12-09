@@ -1,0 +1,26 @@
+.muted { color: #4d6357; font-size: 0.9rem; }
+.form-error { padding: 0.65rem 0.85rem; border-radius: 0.5rem; background: #fbeaea; color: #a12626; }
+.form-success { color: #216b3b; }
+
+.charger-list { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 0.75rem; }
+.charger-list li { padding: 0.85rem 1rem; border: 1px solid #dce5df; border-radius: 0.6rem; }
+.charger-list a { color: inherit; text-decoration: none; display: block; }
+.charger-list li:hover { background: #eef8f1; }
+
+.reservation-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.reservation-row button, .reserve-form button {
+  padding: 0.55rem 1rem; border: 0; border-radius: 0.5rem;
+  background: #216b3b; color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+}
+.reservation-row button { background: #a12626; }
+.reserve-form button:disabled, .reservation-row button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.day-block h3 { margin: 1rem 0 0.4rem; color: #173c2b; }
+.slot-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.slot { padding: 0.35rem 0.7rem; border-radius: 999px; background: #f1f1f1; }
+.slot.mine { background: #cfeedd; font-weight: 600; }
+
+.reserve-form { display: grid; gap: 0.5rem; margin-top: 1.5rem; max-width: 24rem; }
+.reserve-form input, .reserve-form select {
+  padding: 0.55rem; border: 1px solid #dce5df; border-radius: 0.5rem; font: inherit;
+}
